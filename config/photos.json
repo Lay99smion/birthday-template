@@ -1,0 +1,16 @@
+{
+  "memories": [
+    { "src": "/photos/memory-1.webp", "alt": "日落风景示例图", "caption": "把一个温柔的傍晚收藏起来。", "backNote": "这里可以写下这张照片背后的故事。" },
+    { "src": "/photos/memory-2.webp", "alt": "山间风景示例图", "caption": "下一次，去更远的地方。", "backNote": "这里可以换成旅行时拍下的照片。" },
+    { "src": "/photos/memory-3.webp", "alt": "海边风景示例图", "caption": "让海风带走一点烦恼。", "backNote": "这里可以换成你们共同的回忆。" },
+    { "src": "/photos/memory-4.webp", "alt": "星夜风景示例图", "caption": "愿今晚的星光，照亮明天。", "backNote": "愿未来还有许多值得记录的瞬间。" }
+  ],
+  "album": [
+    { "src": "/photos/memory-1.webp", "alt": "相册示例一", "caption": "把这一刻，悄悄收藏。" },
+    { "src": "/photos/memory-2.webp", "alt": "相册示例二", "caption": "所有惊喜，都想与你分享。" },
+    { "src": "/photos/memory-3.webp", "alt": "相册示例三", "caption": "甜甜的愿望，正在实现。" }
+  ],
+  "puzzle": "/photos/memory-2.webp",
+  "ticket": "/photos/memory-1.webp",
+  "character": "/illustrations/star.svg"
+}

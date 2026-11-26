@@ -1,0 +1,9 @@
+node_modules
+.vite/
+dist/
+.DS_Store
+*.log
+public/memories/
+.env
+.env.*
+!.env.example

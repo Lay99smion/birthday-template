@@ -1,0 +1,26 @@
+{
+  "recipient": { "name": "小寿星" },
+  "sender": { "name": "你的朋友" },
+  "birthday": {
+    "date": "2027-01-01",
+    "utcOffset": "+08:00",
+    "timeZone": "Asia/Shanghai",
+    "countdownEnabled": false,
+    "demoSeconds": 5
+  },
+  "page": {
+    "title": "{name} · {date}生日快乐",
+    "description": "{date}，祝{name}生日快乐。把今晚的星光和祝福都送给你。"
+  },
+  "ending": {
+    "headline": "愿你每一岁都自在",
+    "message": "新的一岁，平安、热烈、自由。\n所有美好，都会如约而至。"
+  },
+  "features": { "wishWall": false },
+  "audio": {
+    "memoryFilm": null,
+    "letter": null,
+    "letterTitle": "一段生日祝福"
+  },
+  "footer": "Made with love"
+}

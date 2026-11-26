@@ -1,0 +1,199 @@
+// Happy Birthday in C major, with the pickup notes and phrase lengths intact.
+const SCORE = [
+  [67, .5], [67, .5], [69, 1], [67, 1], [72, 1], [71, 2],
+  [67, .5], [67, .5], [69, 1], [67, 1], [74, 1], [72, 2],
+  [67, .5], [67, .5], [79, 1], [76, 1], [72, 1], [71, 1], [69, 2],
+  [77, .5], [77, .5], [76, 1], [72, 1], [74, 1], [72, 3],
+];
+const BEAT_SECONDS = 60 / 108;
+
+export function createBirthdayMusic() {
+  let context = null;
+  let master = null;
+  let frame = 0;
+  let running = false;
+  let playRequest = 0;
+  let noteIndex = 0;
+  let nextNoteAt = 0;
+  const sources = new Set();
+
+  function playNote(midi, when, duration) {
+    const frequency = 440 * 2 ** ((midi - 69) / 12);
+    const envelope = context.createGain();
+    envelope.gain.setValueAtTime(.0001, when);
+    envelope.gain.exponentialRampToValueAtTime(.12, when + .014);
+    envelope.gain.exponentialRampToValueAtTime(.0001, when + duration + .32);
+    envelope.connect(master);
+
+    const overtone = context.createGain();
+    overtone.gain.value = .18;
+    overtone.connect(envelope);
+    let ended = 0;
+    for (const harmonic of [1, 2]) {
+      const oscillator = context.createOscillator();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency * harmonic, when);
+      oscillator.connect(harmonic === 1 ? envelope : overtone);
+      sources.add(oscillator);
+      oscillator.onended = () => {
+        sources.delete(oscillator);
+        oscillator.disconnect();
+        if (++ended === 2) { envelope.disconnect(); overtone.disconnect(); }
+      };
+      oscillator.start(when);
+      oscillator.stop(when + duration + .36);
+    }
+  }
+
+  function tick() {
+    if (!running) return;
+    while (nextNoteAt < context.currentTime + .12) {
+      const [midi, beats] = SCORE[noteIndex];
+      const duration = beats * BEAT_SECONDS;
+      playNote(midi, nextNoteAt, duration * .86);
+      nextNoteAt += duration;
+      noteIndex++;
+      if (noteIndex === SCORE.length) {
+        noteIndex = 0;
+        nextNoteAt += 1.8;
+      }
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  async function start() {
+    const request = ++playRequest;
+    // Construct and resume only in the user's tap handler.
+    if (!context) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) throw new Error("Web Audio is unavailable");
+      context = new AudioContext();
+      master = context.createGain();
+      master.gain.value = .42;
+      master.connect(context.destination);
+    }
+    await context.resume();
+    if (request !== playRequest || document.hidden || running) return;
+    nextNoteAt = Math.max(nextNoteAt, context.currentTime + .04);
+    running = true;
+    tick();
+  }
+
+  function pause() {
+    playRequest++;
+    running = false;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    for (const source of sources) {
+      try { source.stop(); } catch { /* Already ended. */ }
+    }
+    sources.clear();
+    if (context?.state === "running") context.suspend();
+  }
+
+  function reset() {
+    pause();
+    noteIndex = 0;
+    nextNoteAt = 0;
+  }
+
+  function trackEffect(source, ...nodes) {
+    sources.add(source);
+    source.onended = () => {
+      sources.delete(source);
+      source.disconnect();
+      for (const node of nodes) node.disconnect();
+    };
+  }
+
+  function playNoise(when, { duration, frequency, endFrequency, peak, attack = .008, type = "lowpass" }) {
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    const filter = context.createBiquadFilter();
+    filter.type = type;
+    filter.Q.value = .65;
+    filter.frequency.setValueAtTime(frequency, when);
+    filter.frequency.exponentialRampToValueAtTime(endFrequency, when + duration);
+    const envelope = context.createGain();
+    envelope.gain.setValueAtTime(.0001, when);
+    envelope.gain.exponentialRampToValueAtTime(peak, when + attack);
+    envelope.gain.exponentialRampToValueAtTime(peak * .28, when + duration * .55);
+    envelope.gain.exponentialRampToValueAtTime(.0001, when + duration);
+    source.connect(filter);
+    filter.connect(envelope);
+    envelope.connect(master);
+    trackEffect(source, filter, envelope);
+    source.start(when);
+    source.stop(when + duration);
+  }
+
+  function playFirework(when) {
+    // A rounded, percussive boom: low thump and body, with no high crackle or whistle.
+    playNoise(when, { duration: .42, frequency: 360, endFrequency: 120, peak: .65, attack: .005 });
+    for (const [frequency, peak, duration] of [[82, .44, .5], [123, .16, .32]]) {
+      const boom = context.createOscillator();
+      boom.type = "sine";
+      boom.frequency.setValueAtTime(frequency, when);
+      boom.frequency.exponentialRampToValueAtTime(frequency * .88, when + .18);
+      const envelope = context.createGain();
+      envelope.gain.setValueAtTime(.0001, when);
+      envelope.gain.exponentialRampToValueAtTime(peak, when + .008);
+      envelope.gain.exponentialRampToValueAtTime(peak * .35, when + .1);
+      envelope.gain.exponentialRampToValueAtTime(.0001, when + duration);
+      boom.connect(envelope);
+      envelope.connect(master);
+      trackEffect(boom, envelope);
+      boom.start(when);
+      boom.stop(when + duration + .02);
+    }
+  }
+
+  function effect(kind) {
+    if (!context || context.state !== "running" || document.hidden) return;
+    const when = context.currentTime;
+    if (kind === "blow") {
+      playNoise(when, { duration: .85, frequency: 1100, endFrequency: 420, peak: .5, attack: .12, type: "bandpass" });
+      return;
+    }
+    if (kind === "firework") {
+      playFirework(when);
+      return;
+    }
+    const notes = {
+      lid: [[60, 0], [67, .08]],
+      ribbon: [[76, 0], [79, .06], [83, .12]],
+      paper: [[72, 0], [79, .09], [84, .18]],
+      star: [[88, 0], [91, .08]],
+    }[kind] || [[84, 0]];
+    for (const [midi, offset] of notes) playNote(midi, when + offset, .12);
+    // The ribbon and tissue get two differently filtered, very quiet rustles.
+    if (!["ribbon", "paper"].includes(kind)) return;
+    const duration = kind === "ribbon" ? .18 : .32;
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+    const rustle = context.createBufferSource();
+    rustle.buffer = buffer;
+    const filter = context.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = kind === "ribbon" ? 2600 : 900;
+    const gain = context.createGain();
+    gain.gain.value = .055;
+    rustle.connect(filter); filter.connect(gain); gain.connect(master);
+    sources.add(rustle);
+    rustle.onended = () => { sources.delete(rustle); rustle.disconnect(); filter.disconnect(); gain.disconnect(); };
+    rustle.start(when); rustle.stop(when + duration);
+  }
+
+  function dispose() {
+    pause();
+    context?.close();
+  }
+
+  return { start, pause, reset, dispose, effect };
+}
