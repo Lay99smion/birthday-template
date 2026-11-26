@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
 
     <div class="wish-wall-inner">
       <header class="wish-wall-toolbar">
-        <a :href="homeHref" class="wish-wall-back">返回生日星空</a>
+        <a :href="homeHref" class="wish-wall-back" data-site-navigation>返回生日星空</a>
         <div class="wish-wall-toolbar-actions">
           <span v-if="musicHint && !musicOn" class="wish-wall-music-hint">点音符播放生日歌</span>
           <span class="wish-wall-mark">A LITTLE WISH FOR YOU</span>

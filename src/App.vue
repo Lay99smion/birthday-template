@@ -35,13 +35,16 @@ import {
 
 import { siteConfig, lettersConfig, photosConfig, birthdayDateLabel } from "./config.js";
 
-const SECRET = new URLSearchParams(location.search).get("secret")?.toLowerCase() === lettersConfig.radio.passphrase.toLowerCase();
+const pageSearch = ref(location.search);
+const pageParams = computed(() => new URLSearchParams(pageSearch.value));
+const SECRET = computed(() => pageParams.value.get("secret")?.toLowerCase() === lettersConfig.radio.passphrase.toLowerCase());
 const SecretRoom = defineAsyncComponent(() => import("./components/SecretRoom.vue"));
 const loadCakeIntro = () => import("./components/CakeIntro.vue");
 const CakeIntro = defineAsyncComponent(loadCakeIntro);
 const BirthdayRadio = defineAsyncComponent(() => import("./components/BirthdayRadio.vue"));
-const WISH_PAGE = siteConfig.features.wishWall && new URLSearchParams(location.search).get("page") === "wishes";
-const RADIO_PAGE = !SECRET && new URLSearchParams(location.search).get("page") === "radio";
+const WISH_PAGE = computed(() => siteConfig.features.wishWall && pageParams.value.get("page") === "wishes");
+const RADIO_PAGE = computed(() => !SECRET.value && pageParams.value.get("page") === "radio");
+const HOME_PAGE = computed(() => !SECRET.value && !WISH_PAGE.value && !RADIO_PAGE.value);
 const HOME_RETURN_LINK = new URLSearchParams(location.search).get("page") === "home";
 const RETURNING_HOME = HOME_RETURN_LINK && performance.getEntriesByType("navigation")[0]?.type !== "reload";
 const birthdayName = siteConfig.recipient.name;
@@ -54,7 +57,7 @@ const birthdayMusic = createBirthdayMusic();
 const memoryFilmMusic = createMemoryFilmMusic();
 const birthdayDeadline = resolveCountdownDeadline(birthdayCountdownConfig);
 const birthdayUnlocked = ref(canAccessBirthday(birthdayDeadline));
-const stage = ref(birthdayUnlocked.value && RETURNING_HOME ? "cover" : "countdown");
+const stage = ref(birthdayUnlocked.value && (RETURNING_HOME || !HOME_PAGE.value) ? "cover" : "countdown");
 let birthdayGateTimer = null;
 const opened = ref(false);
 const isOpening = ref(false);
@@ -134,7 +137,30 @@ function enforceBirthdayGate() {
 function finishBirthdayCountdown() {
   if (!enforceBirthdayGate()) return;
   birthdayUnlocked.value = true;
-  startCakeIntro();
+  if (HOME_PAGE.value) startCakeIntro();
+  else stage.value = "cover";
+}
+
+function navigateToPage(href) {
+  if (!enforceBirthdayGate()) return;
+  history.pushState(history.state, "", href);
+  pageSearch.value = location.search;
+  window.scrollTo(0, 0);
+}
+
+function onPageNavigation(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest?.("a[data-site-navigation]");
+  if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || url.pathname !== new URL(homeUrl, location.href).pathname) return;
+  event.preventDefault();
+  navigateToPage(url.href);
+}
+
+function onPageHistory() {
+  enforceBirthdayGate();
+  pageSearch.value = location.search;
 }
 
 let renderer,
@@ -213,7 +239,7 @@ function resetParallax() {
 }
 
 async function initStars() {
-  if (!starCanvas.value || SECRET) return;
+  if (!starCanvas.value || !HOME_PAGE.value) return;
   if (renderer) {
     if (!frame && !document.hidden && !memoryTransitionActive.value)
       animateStars();
@@ -230,7 +256,7 @@ async function initStars() {
       Scene,
       WebGLRenderer,
     } = await import("three");
-    if (!starCanvas.value || document.hidden) return;
+    if (!starCanvas.value || !HOME_PAGE.value || document.hidden) return;
     scene = new Scene();
     camera = new PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
     camera.position.z = 20;
@@ -278,7 +304,7 @@ function resizeStars() {
 }
 
 function animateStars() {
-  if (!renderer || document.hidden || memoryTransitionActive.value) return;
+  if (!renderer || !HOME_PAGE.value || document.hidden || memoryTransitionActive.value) return;
   frame = requestAnimationFrame(animateStars);
   const t = performance.now() * 0.00006;
   stars.rotation.y +=
@@ -330,7 +356,7 @@ async function startWarp() {
 }
 
 function onOrientation(event) {
-  if (memoryTransitionActive.value) return;
+  if (!HOME_PAGE.value || memoryTransitionActive.value) return;
   tiltX = Math.max(-1, Math.min(1, (event.gamma || 0) / 35));
   tiltY = Math.max(-1, Math.min(1, (event.beta || 0) / 50));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -339,7 +365,7 @@ function onOrientation(event) {
 }
 
 function startMusic() {
-  if (disposing || !soundOn.value || letterAudioActive.value || document.hidden)
+  if (disposing || !HOME_PAGE.value || !soundOn.value || letterAudioActive.value || document.hidden)
     return;
   if (stage.value === "main") {
     birthdayMusic.pause();
@@ -375,6 +401,27 @@ function toggleMusic() {
     memoryFilmMusic.pause();
   }
 }
+
+watch(HOME_PAGE, async (visible) => {
+  resetParallax();
+  if (!visible) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    warpEffect?.pause();
+    fireworksEffect?.pause();
+    stopHold();
+    stopMicrophone();
+    birthdayMusic.pause();
+    memoryFilmMusic.pause();
+    return;
+  }
+  await nextTick();
+  if (document.hidden || !opened.value) return;
+  initStars();
+  warpEffect?.resume();
+  fireworksEffect?.resume();
+  startMusic();
+});
 
 watch(
   stage,
@@ -803,8 +850,10 @@ function onVisibility() {
     memoryFilmMusic.pause();
     if (micState.value === "listening") stopMicrophone();
   } else {
-    warpEffect?.resume();
-    fireworksEffect?.resume();
+    if (HOME_PAGE.value) {
+      warpEffect?.resume();
+      fireworksEffect?.resume();
+    }
     gsap.globalTimeline.resume();
     if (renderer && !frame && !["cover", "intro", "countdown"].includes(stage.value)) animateStars();
     if (soundOn.value && opened.value) startMusic();
@@ -818,14 +867,15 @@ onMounted(() => {
     url.searchParams.delete("page");
     history.replaceState(history.state, "", url.href);
   }
-  if (!birthdayUnlocked.value || (!SECRET && !WISH_PAGE && !RADIO_PAGE)) {
+  if (!birthdayUnlocked.value || HOME_PAGE.value) {
     prepareOpening();
   }
   birthdayGateTimer = setInterval(enforceBirthdayGate, 1000);
   document.addEventListener("visibilitychange", onVisibility);
+  document.addEventListener("click", onPageNavigation);
   window.addEventListener("resize", resizeStars, { passive: true });
   window.addEventListener("pageshow", enforceBirthdayGate);
-  window.addEventListener("popstate", enforceBirthdayGate);
+  window.addEventListener("popstate", onPageHistory);
 });
 onBeforeUnmount(() => {
   disposing = true;
@@ -839,9 +889,10 @@ onBeforeUnmount(() => {
   stopMicrophone();
   window.removeEventListener("resize", resizeStars);
   window.removeEventListener("pageshow", enforceBirthdayGate);
-  window.removeEventListener("popstate", enforceBirthdayGate);
+  window.removeEventListener("popstate", onPageHistory);
   window.removeEventListener("deviceorientation", onOrientation);
   document.removeEventListener("visibilitychange", onVisibility);
+  document.removeEventListener("click", onPageNavigation);
   stars?.geometry.dispose();
   stars?.material.dispose();
   renderer?.dispose();
@@ -854,9 +905,18 @@ onBeforeUnmount(() => {
   <BirthdayCountdown v-if="!birthdayUnlocked" :name="birthdayName" :deadline="birthdayDeadline" @complete="finishBirthdayCountdown" />
   <template v-else>
   <WishWall v-if="WISH_PAGE" :home-href="homeUrl" />
-  <BirthdayRadio v-else-if="RADIO_PAGE" :home-href="homeUrl" />
+  <BirthdayRadio v-else-if="RADIO_PAGE" :home-href="homeUrl" @unlock="navigateToPage" />
+  <main v-else-if="SECRET" class="app-shell">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <SecretRoom
+      :name="birthdayName"
+      :home-href="homeUrl"
+      :character-src="warpCharacterUrl"
+    />
+  </main>
   <main
-    v-else
+    v-show="HOME_PAGE"
     ref="shell"
     class="app-shell"
     :class="{ 'memory-transition': memoryTransitionActive }"
@@ -868,14 +928,6 @@ onBeforeUnmount(() => {
     <div class="ambient ambient-one"></div>
     <div class="ambient ambient-two"></div>
 
-    <SecretRoom
-      v-if="SECRET"
-      :name="birthdayName"
-      :home-href="homeUrl"
-      :character-src="warpCharacterUrl"
-    />
-
-    <template v-else>
       <Transition name="countdown-opening">
         <BirthdayCountdown v-if="stage === 'countdown'" :name="birthdayName" :deadline="birthdayDeadline" @complete="startCakeIntro" />
       </Transition>
@@ -905,7 +957,7 @@ onBeforeUnmount(() => {
         <div class="topbar-center">
           <span class="topbar-label">A NIGHT FOR YOU <span>✦</span></span>
         </div>
-        <a v-if="siteConfig.features.wishWall" class="wish-wall-nav-link wish-wall-entry" :href="wishWallUrl"
+        <a v-if="siteConfig.features.wishWall" class="wish-wall-nav-link wish-wall-entry" :href="wishWallUrl" data-site-navigation
           >祝福墙</a
         >
         <button
@@ -955,8 +1007,8 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <div class="cover-bottom">
-          <a class="radio-nav-entry" :href="radioUrl">{{ lettersConfig.radio.title }} <span aria-hidden="true">✦</span></a>
-          <a v-if="siteConfig.features.wishWall" class="wish-wall-entry" :href="wishWallUrl"
+          <a class="radio-nav-entry" :href="radioUrl" data-site-navigation>{{ lettersConfig.radio.title }} <span aria-hidden="true">✦</span></a>
+          <a v-if="siteConfig.features.wishWall" class="wish-wall-entry" :href="wishWallUrl" data-site-navigation
             >写一份祝福 <span>↗</span></a
           >
         </div>
@@ -965,7 +1017,7 @@ onBeforeUnmount(() => {
       <template v-else-if="!['countdown', 'intro'].includes(stage)">
         <section v-if="stage === 'main'" class="scene-page memory-page">
           <MemoryFilm
-            :paused="warpActive || warpLeaving || photoOpen"
+            :paused="!HOME_PAGE || warpActive || warpLeaving || photoOpen"
             @departing="memoryTransitionActive = $event"
             @complete="goStage('letter')"
           />
@@ -1151,7 +1203,7 @@ onBeforeUnmount(() => {
               </div>
             </div>
             <footer>
-              <a class="radio-ending-link" :href="radioUrl">还有一段信号，留给你 <span aria-hidden="true">✦</span></a>
+              <a class="radio-ending-link" :href="radioUrl" data-site-navigation>还有一段信号，留给你 <span aria-hidden="true">✦</span></a>
               <span>{{ siteConfig.footer }}</span>
             </footer>
           </section>
@@ -1307,7 +1359,6 @@ onBeforeUnmount(() => {
         </div>
         <p class="modal-hint">左右滑动 · 或点照片翻到下一张</p>
       </div>
-    </template>
   </main>
   </template>
 </template>

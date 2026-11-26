@@ -6,6 +6,7 @@ import { lettersConfig, birthdayDateLabel } from "../config.js";
 const radio = lettersConfig.radio;
 
 defineProps({ homeHref: String });
+const emit = defineEmits(["unlock"]);
 
 const stationIndex = ref(0);
 const station = computed(() => radioBlessings[stationIndex.value]);
@@ -29,7 +30,7 @@ function unlock(event) {
   }
   const url = new URL(assetUrl(""), window.location.href);
   url.searchParams.set("secret", radio.passphrase.toLowerCase());
-  window.location.assign(url.href);
+  emit("unlock", url.href);
 }
 </script>
 
@@ -37,7 +38,7 @@ function unlock(event) {
   <main class="birthday-radio">
     <div class="radio-page-inner">
       <nav class="radio-page-nav" aria-label="生日电台导航">
-        <a :href="homeHref"><span aria-hidden="true">☾</span> 返回生日夜空</a>
+        <a :href="homeHref" data-site-navigation><span aria-hidden="true">☾</span> 返回生日夜空</a>
         <span class="radio-edition">{{ birthdayDateLabel }} 生日特别节目</span>
       </nav>
 

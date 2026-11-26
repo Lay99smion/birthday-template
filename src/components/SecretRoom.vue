@@ -56,7 +56,7 @@ function onKeydown(event) {
   <section class="secret-room" aria-labelledby="room-title" @touchstart.stop @touchend.stop>
     <div class="room-layout" :inert="!!active">
       <nav class="room-toolbar" aria-label="隐藏房间导航">
-        <a class="room-back" :href="homeHref">
+        <a class="room-back" :href="homeHref" data-site-navigation>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 4.5A8.5 8.5 0 1 0 19.5 18 8.8 8.8 0 0 1 17.5 4.5Z" /></svg>
           返回生日夜空
         </a>
