@@ -28,16 +28,18 @@ export function validateConfiguration(site, letters, photos) {
   require(/^[+-](?:0\d|1[0-4]):[0-5]\d$/.test(birthday.utcOffset ?? ''), 'site.json: birthday.utcOffset 请使用 +08:00 这样的时区偏移。');
   const [offsetHours, offsetMinutes] = birthday.utcOffset.slice(1).split(':').map(Number);
   require(offsetHours < 14 || offsetMinutes === 0, 'site.json: 时区偏移最多为 14 小时。');
-  const target = new Date(`${birthday.date}T00:00:00${birthday.utcOffset}`);
+  const time = birthday.time ?? '00:00:00';
+  require(typeof time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time), 'site.json: birthday.time 请使用 HH:mm:ss 格式。');
+  const target = new Date(`${birthday.date}T${time}${birthday.utcOffset}`);
   require(text(birthday.timeZone), 'site.json: birthday.timeZone 不能为空。');
   let zoned;
   try {
     zoned = new Intl.DateTimeFormat('en-CA', {
-      timeZone: birthday.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+      timeZone: birthday.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
     }).formatToParts(target);
   } catch { throw new Error('site.json: birthday.timeZone 不是有效时区。'); }
   const parts = Object.fromEntries(zoned.map(part => [part.type, part.value]));
-  require(`${parts.year}-${parts.month}-${parts.day}` === birthday.date && parts.hour === '00' && parts.minute === '00',
+  require(`${parts.year}-${parts.month}-${parts.day}` === birthday.date && `${parts.hour}:${parts.minute}:${parts.second}` === time,
     'site.json: birthday.utcOffset 与 timeZone 在生日当天的偏移不一致。');
   require(typeof birthday.countdownEnabled === 'boolean', 'site.json: birthday.countdownEnabled 必须是 true 或 false。');
   require(Number.isFinite(birthday.demoSeconds) && birthday.demoSeconds >= 0, 'site.json: birthday.demoSeconds 必须为非负数字。');
@@ -79,7 +81,7 @@ export function resolveConfiguration(site, letters, photos) {
     photos,
     dateLabel,
     countdown: {
-      targetAt: site.birthday.countdownEnabled ? `${site.birthday.date}T00:00:00${site.birthday.utcOffset}` : null,
+      targetAt: site.birthday.countdownEnabled ? `${site.birthday.date}T${site.birthday.time ?? '00:00:00'}${site.birthday.utcOffset}` : null,
       demoSeconds: site.birthday.demoSeconds,
       timeZone: site.birthday.timeZone,
     },

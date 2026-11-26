@@ -13,7 +13,7 @@ test('current configuration resolves the recipient, date and countdown consisten
   const [, month, day] = site.birthday.date.split('-').map(Number);
   assert.equal(resolved.site.recipient.name, site.recipient.name);
   assert.equal(resolved.dateLabel, `${month}月${day}日`);
-  assert.equal(resolved.countdown.targetAt, site.birthday.countdownEnabled ? `${site.birthday.date}T00:00:00${site.birthday.utcOffset}` : null);
+  assert.equal(resolved.countdown.targetAt, site.birthday.countdownEnabled ? `${site.birthday.date}T${site.birthday.time ?? '00:00:00'}${site.birthday.utcOffset}` : null);
   assert.equal(resolved.countdown.demoSeconds, site.birthday.demoSeconds);
   assert.equal(resolved.letters.main.body, formatText(letters.main.body, { name: site.recipient.name, sender: site.sender.name, date: resolved.dateLabel }));
   assert.equal(resolved.site.features.wishWall, site.features.wishWall);
@@ -24,6 +24,7 @@ test('changing recipient, sender, birthday, letters and photos updates resolved 
   site.recipient.name = '测试寿星';
   site.sender.name = '测试朋友';
   site.birthday.date = '2028-02-29';
+  site.birthday.time = '00:00:00';
   site.birthday.utcOffset = '+08:00';
   site.birthday.timeZone = 'Asia/Shanghai';
   site.birthday.countdownEnabled = true;
@@ -45,6 +46,7 @@ test('changing recipient, sender, birthday, letters and photos updates resolved 
 test('invalid calendar dates, time zones and mismatched offsets fail before publication', () => {
   for (const birthday of [
     { date: '2027-02-29' }, { date: '2027-04-31' }, { date: '2027-13-01' },
+    { time: '24:00:00' }, { time: '17:60:00' }, { time: '17:00:60' }, { time: '17:00' },
     { timeZone: 'Invalid/Zone' }, { timeZone: '' }, { utcOffset: '+09:00' }, { utcOffset: '+14:30' }, { demoSeconds: -1 },
   ]) {
     const [site, letters, photos] = fixtures();
@@ -76,4 +78,20 @@ test('empty collections, media path mistakes and incomplete letters are rejected
 
 test('literal names and text survive interpolation without replacement-string expansion', () => {
   assert.equal(formatText('给{name}，来自{sender}', { name: '$&<寿星>', sender: '朋友', date: '1月1日' }), '给$&<寿星>，来自朋友');
+});
+
+
+test('configured start time resolves to the exact Beijing deadline', () => {
+  const [site, letters, photos] = fixtures();
+  Object.assign(site.birthday, {
+    date: '2026-11-26', time: '17:00:00', utcOffset: '+08:00', timeZone: 'Asia/Shanghai', countdownEnabled: true,
+  });
+  const resolved = resolveConfiguration(site, letters, photos);
+  assert.equal(resolved.countdown.targetAt, '2026-11-26T17:00:00+08:00');
+  assert.equal(new Date(resolved.countdown.targetAt).toISOString(), '2026-11-26T09:00:00.000Z');
+  assert.equal(resolved.dateLabel, '11月26日');
+  site.birthday.time = '17:00:42';
+  assert.equal(resolveConfiguration(site, letters, photos).countdown.targetAt, '2026-11-26T17:00:42+08:00');
+  delete site.birthday.time;
+  assert.equal(resolveConfiguration(site, letters, photos).countdown.targetAt, '2026-11-26T00:00:00+08:00');
 });
