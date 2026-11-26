@@ -2,7 +2,7 @@
 
 一个可以重复使用的 Vue 生日网站，包含生日倒计时、蛋糕开场、回忆胶片、信件、照片拼图、烟花、星光彩蛋和生日纪念票。
 
-默认使用“小寿星”、2026 年 11 月 26 日 17:00:00（北京时间）、通用祝福和四张原创风景示例图。原项目中的个人照片、信件、Git 历史、数据库连接和托管标识均未复制。
+默认使用“小寿星”、2026 年 11 月 26 日的生日日期、通用祝福和四张原创风景示例图。原项目中的个人照片、信件、Git 历史、数据库连接和托管标识均未复制。每次打开固定倒计时 20 秒；背景音乐沿用原项目，回忆胶片与穿梭使用 `public/birthday.mp3`。
 
 ## 以后改哪里？
 
@@ -27,14 +27,14 @@
   "time": "00:00:00",
   "utcOffset": "+08:00",
   "timeZone": "Asia/Shanghai",
-  "countdownEnabled": true,
-  "demoSeconds": 5
+  "countdownEnabled": false,
+  "demoSeconds": 20
 }
 ```
 
 生日只填一次，页面、信件、电台和纪念票中的日期一起更新。`time` 使用 `HH:mm:ss` 格式；省略时默认零点。`date` 包含目标年份，不会每年自动滚动。北京时间使用示例中的时区与偏移；其他时区需填写目标生日当天对应的偏移。
 
-当前 `countdownEnabled` 为 `true`，页面会等待配置的日期和时间，到点后进入生日页面。改成 `false` 时，每次打开先演示 `demoSeconds` 指定秒数的倒计时；想立刻预览则设为 `false`，并把 `demoSeconds` 改为 `0`。
+当前 `countdownEnabled` 为 `false`、`demoSeconds` 为 `20`，每次打开从 20 秒开始倒计时，不受生日日期和当前时间影响。想立刻预览可保持 `false` 并把 `demoSeconds` 改为 `0`；需要等待生日当天指定时刻时改成 `true`。
 
 ### 2. 信件
 
@@ -101,6 +101,6 @@ npm run preview
 
 ## 可选音频和祝福墙
 
-默认音乐由浏览器合成。自定义音频放到 `public/audio/`，在 `site.json` 的 `audio.memoryFilm` 或 `audio.letter` 填 `/audio/文件名.mp3` 等路径。`null` 表示使用默认胶片音乐，或隐藏信件录音按钮。
+背景音乐沿用原项目：普通场景使用原来的浏览器合成生日配乐，回忆胶片与穿梭使用 `public/birthday.mp3`。`site.json` 的 `audio.memoryFilm` 已设置为 `/birthday.mp3`，文件会随构建发布。以后替换同名文件，或将音频放到 `public/audio/` 并修改该路径即可。`audio.memoryFilm` 设为 `null` 时回忆胶片也使用合成生日配乐；`audio.letter` 为可选的信件录音，`null` 表示隐藏录音按钮。
 
 祝福墙默认关闭，不需要数据库。启用时，为新项目单独建立 Supabase 项目，执行 `supabase/wishes.sql`，将 `.env.example` 复制为 `.env.local` 并填写新项目 URL 与 publishable key，再将 `features.wishWall` 改为 `true`。GitHub 自动部署读取仓库 **Settings → Secrets and variables → Actions → Variables** 的 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_PUBLISHABLE_KEY`。这些是浏览器公开配置，不能填写 `service_role` 或数据库密码；权限由 SQL 的 RLS 约束。每份生日站点用独立数据库，祝福内容才会隔离。

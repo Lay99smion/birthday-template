@@ -10,8 +10,8 @@
     "time": "17:00:00",
     "utcOffset": "+08:00",
     "timeZone": "Asia/Shanghai",
-    "countdownEnabled": true,
-    "demoSeconds": 5
+    "countdownEnabled": false,
+    "demoSeconds": 20
   },
   "page": {
     "title": "{name} · {date}生日快乐",
@@ -25,7 +25,7 @@
     "wishWall": false
   },
   "audio": {
-    "memoryFilm": null,
+    "memoryFilm": "/birthday.mp3",
     "letter": null,
     "letterTitle": "一段生日祝福"
   },
