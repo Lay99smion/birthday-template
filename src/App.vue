@@ -14,6 +14,7 @@ import { createWarpField } from "./warp";
 import { createFireworks } from "./fireworks";
 import { createBirthdayMusic } from "./birthdayMusic";
 import { createMemoryFilmMusic } from "./memoryFilmMusic";
+import { createBackgroundMusic } from "./backgroundMusic";
 import MemoryFilm from "./components/MemoryFilm.vue";
 import WishWall from "./components/WishWall.vue";
 import GiftLetter from "./components/GiftLetter.vue";
@@ -55,13 +56,17 @@ const homeUrl = `${assetUrl("")}?page=home`;
 const warpCharacterUrl = assetUrl(photosConfig.character);
 const birthdayMusic = createBirthdayMusic();
 const memoryFilmMusic = createMemoryFilmMusic();
-const birthdayDeadline = resolveCountdownDeadline(birthdayCountdownConfig);
-const birthdayUnlocked = ref(canAccessBirthday(birthdayDeadline));
+const backgroundMusic = siteConfig.audio.background ? createBackgroundMusic(siteConfig.audio.background) : birthdayMusic;
+const birthdayDeadline = ref(resolveCountdownDeadline(birthdayCountdownConfig));
+const birthdayUnlocked = ref(canAccessBirthday(birthdayDeadline.value));
 const stage = ref(birthdayUnlocked.value && (RETURNING_HOME || !HOME_PAGE.value) ? "cover" : "countdown");
 let birthdayGateTimer = null;
 const opened = ref(false);
 const isOpening = ref(false);
 const soundOn = ref(true);
+const countdownMusicReady = ref(false);
+const countdownActive = computed(() => !birthdayUnlocked.value || (HOME_PAGE.value && stage.value === "countdown"));
+let countdownMusicRequest = 0;
 const letterAudioActive = ref(false);
 const photoOpen = ref(false);
 const memoryTransitionActive = ref(false);
@@ -122,7 +127,7 @@ function showBirthdayCover() {
 }
 
 function enforceBirthdayGate() {
-  if (canAccessBirthday(birthdayDeadline)) return true;
+  if (canAccessBirthday(birthdayDeadline.value)) return true;
   if (birthdayUnlocked.value) {
     restartExperience();
     stars?.geometry.dispose();
@@ -218,6 +223,44 @@ function clearCelebration() {
 function playUiSound(kind) {
   if (soundOn.value && !letterAudioActive.value) birthdayMusic.effect(kind);
 }
+
+async function startCountdownMusic() {
+  if (!soundOn.value || !countdownActive.value || document.hidden || disposing) return;
+  const request = ++countdownMusicRequest;
+  try {
+    const playing = await backgroundMusic.start();
+    if (request === countdownMusicRequest && !disposing)
+      countdownMusicReady.value = playing !== false;
+  } catch {
+    if (request === countdownMusicRequest) countdownMusicReady.value = false;
+  }
+}
+
+function stopCountdownMusic() {
+  countdownMusicRequest++;
+  countdownMusicReady.value = false;
+  backgroundMusic.pause();
+}
+
+function unlockCountdownMusic(event) {
+  if (!countdownActive.value || countdownMusicReady.value || event.target.closest?.('.intro-sound-button')) return;
+  startCountdownMusic();
+}
+
+function toggleCountdownMusic() {
+  if (soundOn.value && countdownMusicReady.value) {
+    soundOn.value = false;
+    stopCountdownMusic();
+  } else {
+    soundOn.value = true;
+    startCountdownMusic();
+  }
+}
+
+watch(countdownActive, active => {
+  if (active) startCountdownMusic();
+  else stopCountdownMusic();
+}, { flush: 'sync' });
 function onPointerMove(event) {
   if (
     ["countdown", "intro"].includes(stage.value) ||
@@ -369,16 +412,18 @@ function startMusic() {
     return;
   if (stage.value === "main") {
     birthdayMusic.pause();
+    backgroundMusic.pause();
     memoryFilmMusic.start().catch(onMusicError);
   } else {
     memoryFilmMusic.pause();
-    birthdayMusic.start().catch(onMusicError);
+    backgroundMusic.start().catch(onMusicError);
   }
 }
 
 function onMusicError() {
   soundOn.value = false;
   birthdayMusic.pause();
+  backgroundMusic.pause();
   memoryFilmMusic.pause();
 }
 
@@ -387,6 +432,7 @@ function onLetterAudio(active) {
   letterAudioActive.value = active;
   if (active) {
     birthdayMusic.pause();
+    backgroundMusic.pause();
     memoryFilmMusic.pause();
   } else if (opened.value) startMusic();
 }
@@ -398,6 +444,7 @@ function toggleMusic() {
     startMusic();
   } else {
     birthdayMusic.pause();
+    backgroundMusic.pause();
     memoryFilmMusic.pause();
   }
 }
@@ -412,6 +459,7 @@ watch(HOME_PAGE, async (visible) => {
     stopHold();
     stopMicrophone();
     birthdayMusic.pause();
+    backgroundMusic.pause();
     memoryFilmMusic.pause();
     return;
   }
@@ -426,7 +474,7 @@ watch(HOME_PAGE, async (visible) => {
 watch(
   stage,
   () => {
-    if (stage.value === "main") birthdayMusic.pause();
+    if (stage.value === "main") { birthdayMusic.pause(); backgroundMusic.pause(); }
     else memoryFilmMusic.pause();
     if (
       opened.value &&
@@ -523,8 +571,15 @@ function restartExperience() {
   stopMicrophone();
   cancelAnimationFrame(frame);
   frame = 0;
+  stars?.geometry.dispose();
+  stars?.material.dispose();
+  renderer?.dispose();
+  renderer = scene = camera = stars = null;
   birthdayMusic.reset();
+  backgroundMusic.reset();
   memoryFilmMusic.reset();
+  birthdayDeadline.value = resolveCountdownDeadline(birthdayCountdownConfig);
+  birthdayUnlocked.value = canAccessBirthday(birthdayDeadline.value);
   stage.value = "countdown";
   opened.value = false;
   isOpening.value = false;
@@ -847,6 +902,7 @@ function onVisibility() {
     cancelAnimationFrame(micFrame);
     micFrame = 0;
     birthdayMusic.pause();
+    stopCountdownMusic();
     memoryFilmMusic.pause();
     if (micState.value === "listening") stopMicrophone();
   } else {
@@ -857,10 +913,14 @@ function onVisibility() {
     gsap.globalTimeline.resume();
     if (renderer && !frame && !["cover", "intro", "countdown"].includes(stage.value)) animateStars();
     if (soundOn.value && opened.value) startMusic();
+    else if (countdownActive.value) startCountdownMusic();
   }
 }
 
 onMounted(() => {
+  startCountdownMusic();
+  for (const event of ['pointerdown', 'touchend', 'keydown'])
+    document.addEventListener(event, unlockCountdownMusic, { capture: true, passive: true });
   // The return flag applies to this navigation only; refreshing starts the opening.
   if (HOME_RETURN_LINK) {
     const url = new URL(location.href);
@@ -893,15 +953,23 @@ onBeforeUnmount(() => {
   window.removeEventListener("deviceorientation", onOrientation);
   document.removeEventListener("visibilitychange", onVisibility);
   document.removeEventListener("click", onPageNavigation);
+  for (const event of ['pointerdown', 'touchend', 'keydown'])
+    document.removeEventListener(event, unlockCountdownMusic, true);
   stars?.geometry.dispose();
   stars?.material.dispose();
   renderer?.dispose();
   birthdayMusic.dispose();
+  if (backgroundMusic !== birthdayMusic) backgroundMusic.dispose();
   memoryFilmMusic.dispose();
 });
 </script>
 
 <template>
+  <button v-if="countdownActive" class="intro-sound-button" type="button"
+    :aria-pressed="soundOn && countdownMusicReady" @click.stop="toggleCountdownMusic">
+    <span aria-hidden="true">{{ soundOn && countdownMusicReady ? '♫' : '♪' }}</span>
+    {{ !soundOn ? '音乐已关闭' : countdownMusicReady ? '音乐已开启' : '轻点播放音乐' }}
+  </button>
   <BirthdayCountdown v-if="!birthdayUnlocked" :name="birthdayName" :deadline="birthdayDeadline" @complete="finishBirthdayCountdown" />
   <template v-else>
   <WishWall v-if="WISH_PAGE" :home-href="homeUrl" />

@@ -59,6 +59,7 @@ test('invalid calendar dates, time zones and mismatched offsets fail before publ
 
 test('empty collections, media path mistakes and incomplete letters are rejected', () => {
   for (const mutate of [
+    ([site]) => { site.audio.background = 'https://example.com/song.mp3'; },
     ([, , photos]) => { photos.memories = []; },
     ([, , photos]) => { photos.album = []; },
     ([, , photos]) => { photos.puzzle = '/photos/../../outside.jpg'; },

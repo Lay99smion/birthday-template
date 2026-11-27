@@ -51,6 +51,8 @@ button{cursor:pointer}
 @keyframes promptPulse{50%{opacity:.5;transform:translateY(3px)}}
 .cover-bottom{position:absolute;bottom:max(24px,calc(env(safe-area-inset-bottom) + 15px));left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:9px;letter-spacing:.1em;color:#9ba5be}.cover-bottom a{flex-shrink:0;color:#e2c993;text-decoration:none;letter-spacing:.06em}.cover-bottom a span{margin-left:4px;font-size:13px}
 .topbar{position:absolute;z-index:8;left:17px;right:17px;top:max(13px,calc(env(safe-area-inset-top) + 7px));height:44px;display:flex;align-items:center;justify-content:space-between}
+.intro-sound-button{position:fixed;z-index:40;top:max(14px,calc(env(safe-area-inset-top) + 10px));right:max(16px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 15px;border:1px solid #a8dfff40;border-radius:24px;background:#081424cc;color:#c5e7fa;font-size:14px;letter-spacing:.04em;touch-action:manipulation;backdrop-filter:blur(8px)}
+.intro-sound-button span{font-size:20px;line-height:1}.intro-sound-button[aria-pressed=true]{border-color:#a8dfff70;box-shadow:0 0 20px #81cfff14}.intro-sound-button:focus-visible{outline:2px solid #bceaff;outline-offset:4px}
 .icon-button{width:40px;height:40px;border:1px solid #e5d7b52b;border-radius:50%;background:#111a33ae;color:#efd99e;font-size:23px;display:grid;place-items:center;position:relative;backdrop-filter:blur(8px)}
 .moon-button{font-family:Georgia,serif;line-height:1}
 .sound-button{font-size:21px}.sound-slash{position:absolute;width:29px;height:2px;border-radius:2px;background:#ffe6ae;box-shadow:0 0 4px #ffe6ae;transform:rotate(-45deg);pointer-events:none}
@@ -91,8 +93,8 @@ button{cursor:pointer}
 .letter-audio-button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0;border:0;background:none;color:#765544;text-align:left}
 .letter-audio-icon{display:grid;place-items:center;flex-shrink:0;width:35px;height:35px;padding-left:2px;border:1px solid #a7776266;border-radius:50%;background:#a7776214;font-size:12px}
 .letter-audio.playing .letter-audio-icon{background:#a7776228}
-.letter-audio-copy{display:flex;flex:1;flex-direction:column;gap:5px}.letter-audio-copy strong{font-size:12px;font-weight:500}.letter-audio-copy small{font-size:10px;line-height:1.5;color:#927b67}
-.letter-audio-time{flex-shrink:0;font-size:9px;letter-spacing:0;font-variant-numeric:tabular-nums;color:#927b67}
+.letter-audio-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.letter-audio-copy strong{font-size:14px;font-weight:500}.letter-audio-copy small{font-size:12px;line-height:1.5;color:#927b67}
+.letter-audio-time{flex-shrink:0;font-size:12px;letter-spacing:0;font-variant-numeric:tabular-nums;color:#927b67}
 .letter-audio-progress{display:block;height:2px;margin-top:9px;background:#a7776229}.letter-audio-progress i{display:block;width:100%;height:100%;background:#a77762;transform-origin:left}
 .letter-audio-error{margin:8px 0 0;color:#935857;font-size:11px;line-height:1.7}
 .pill-button{display:inline-flex;align-items:center;justify-content:center;gap:22px;border:1px solid #e5ce9b;background:linear-gradient(100deg,#ead2a5,#f5e1b9);color:#2f2940;text-decoration:none;border-radius:99px;min-height:49px;padding:0 26px;font-weight:600;font-size:12px;letter-spacing:.12em;box-shadow:0 8px 28px #e9c58430}.pill-button span{font-size:17px;font-weight:400}

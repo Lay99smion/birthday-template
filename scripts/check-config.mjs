@@ -8,7 +8,7 @@ try {
   resolveConfiguration(site, letters, photos);
   const paths = new Set([
     ...photos.memories.map(photo => photo.src), ...photos.album.map(photo => photo.src),
-    photos.puzzle, photos.ticket, photos.character, site.audio.memoryFilm, site.audio.letter,
+    photos.puzzle, photos.ticket, photos.character, site.audio.background, site.audio.memoryFilm, site.audio.letter,
   ].filter(Boolean));
   for (const path of paths) {
     try { await access(new URL(`public/${path.slice(1)}`, root)); }

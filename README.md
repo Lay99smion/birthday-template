@@ -2,7 +2,7 @@
 
 一个可以重复使用的 Vue 生日网站，包含生日倒计时、蛋糕开场、回忆胶片、信件、照片拼图、烟花、星光彩蛋和生日纪念票。
 
-默认使用“小寿星”、2026 年 11 月 26 日的生日日期、通用祝福和四张原创风景示例图。原项目中的个人照片、信件、Git 历史、数据库连接和托管标识均未复制。每次打开固定倒计时 20 秒；背景音乐沿用原项目，回忆胶片与穿梭使用 `public/birthday.mp3`。
+默认使用“小寿星”、2026 年 11 月 26 日的生日日期、通用祝福和 14 张时光照片（4 张原创风景图、10 张 AI 生成的生日主题插画）。原项目中的个人照片、信件、Git 历史、数据库连接和托管标识均未复制。每次打开固定倒计时 25 秒；背景音乐使用 happy 项目的 `public/beautiful.mp3`，回忆胶片使用 `public/birthday.mp3`，贺卡内可以播放蜡笔小新的生日祝福录音。
 
 站内进入电台、祝福墙或隐藏房间，再返回生日夜空时保留当前进度，不重复倒计时和蛋糕开场。刷新网页或重新打开时从开场开始。
 
@@ -30,13 +30,13 @@
   "utcOffset": "+08:00",
   "timeZone": "Asia/Shanghai",
   "countdownEnabled": false,
-  "demoSeconds": 20
+  "demoSeconds": 25
 }
 ```
 
 生日只填一次，页面、信件、电台和纪念票中的日期一起更新。`time` 使用 `HH:mm:ss` 格式；省略时默认零点。`date` 包含目标年份，不会每年自动滚动。北京时间使用示例中的时区与偏移；其他时区需填写目标生日当天对应的偏移。
 
-当前 `countdownEnabled` 为 `false`、`demoSeconds` 为 `20`，每次打开从 20 秒开始倒计时，不受生日日期和当前时间影响。想立刻预览可保持 `false` 并把 `demoSeconds` 改为 `0`；需要等待生日当天指定时刻时改成 `true`。
+当前 `countdownEnabled` 为 `false`、`demoSeconds` 为 `25`，每次打开从 25 秒开始倒计时，不受生日日期和当前时间影响。“从头再看一遍”也会重新开始 25 秒倒计时。想立刻预览可保持 `false` 并把 `demoSeconds` 改为 `0`；需要等待生日当天指定时刻时改成 `true`。
 
 ### 2. 信件
 
@@ -103,6 +103,8 @@ npm run preview
 
 ## 可选音频和祝福墙
 
-背景音乐沿用原项目：普通场景使用原来的浏览器合成生日配乐，回忆胶片与穿梭使用 `public/birthday.mp3`。`site.json` 的 `audio.memoryFilm` 已设置为 `/birthday.mp3`，文件会随构建发布。以后替换同名文件，或将音频放到 `public/audio/` 并修改该路径即可。`audio.memoryFilm` 设为 `null` 时回忆胶片也使用合成生日配乐；`audio.letter` 为可选的信件录音，`null` 表示隐藏录音按钮。
+背景音乐来自 happy 项目：倒计时和普通场景使用 `public/beautiful.mp3`，回忆胶片使用 `public/birthday.mp3`。`site.json` 的 `audio.background` 和 `audio.memoryFilm` 分别控制这两首音乐，设为 `null` 时使用浏览器合成生日配乐。浏览器限制自动播放时，倒计时右上角会显示“轻点播放音乐”；点击后即可开启。
+
+`audio.letter` 已设置为 `/audio/shinchan-birthday.m4a`，录音复制自 happy 项目的 `蜡笔小新.m4a`；`audio.letterTitle` 控制播放按钮文字。拆开贺卡后点击“听听小新的生日祝福”播放，背景音乐会暂停，祝福结束或停止后恢复。设为 `null` 可隐藏录音按钮。音频都会随构建发布，以后替换同名文件，或将音频放到 `public/audio/` 并修改对应路径即可。
 
 祝福墙默认关闭，不需要数据库。启用时，为新项目单独建立 Supabase 项目，执行 `supabase/wishes.sql`，将 `.env.example` 复制为 `.env.local` 并填写新项目 URL 与 publishable key，再将 `features.wishWall` 改为 `true`。GitHub 自动部署读取仓库 **Settings → Secrets and variables → Actions → Variables** 的 `VITE_SUPABASE_URL` 和 `VITE_SUPABASE_PUBLISHABLE_KEY`。这些是浏览器公开配置，不能填写 `service_role` 或数据库密码；权限由 SQL 的 RLS 约束。每份生日站点用独立数据库，祝福内容才会隔离。

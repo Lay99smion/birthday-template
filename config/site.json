@@ -11,7 +11,7 @@
     "utcOffset": "+08:00",
     "timeZone": "Asia/Shanghai",
     "countdownEnabled": false,
-    "demoSeconds": 20
+    "demoSeconds": 25
   },
   "page": {
     "title": "{name} · {date}生日快乐",
@@ -25,9 +25,10 @@
     "wishWall": false
   },
   "audio": {
+    "background": "/beautiful.mp3",
     "memoryFilm": "/birthday.mp3",
-    "letter": null,
-    "letterTitle": "一段生日祝福"
+    "letter": "/audio/shinchan-birthday.m4a",
+    "letterTitle": "听听小新的生日祝福"
   },
   "footer": "Made with love"
 }

@@ -46,7 +46,7 @@ export function validateConfiguration(site, letters, photos) {
   require(text(site.page?.title) && text(site.page?.description), 'site.json: page.title 和 page.description 不能为空。');
   require(text(site.ending?.headline) && text(site.ending?.message) && text(site.footer), 'site.json: ending 和 footer 不能为空。');
   require(typeof site.features?.wishWall === 'boolean', 'site.json: features.wishWall 必须是 true 或 false。');
-  require(site.audio && ['memoryFilm', 'letter'].every(key => site.audio[key] === null || path(site.audio[key])) && text(site.audio.letterTitle),
+  require(site.audio && ['background', 'memoryFilm', 'letter'].every(key => site.audio[key] === null || path(site.audio[key])) && text(site.audio.letterTitle),
     'site.json: audio 路径必须是 public 下以 / 开头的本地文件，或使用 null。');
   require(text(letters?.main?.body) && text(letters?.main?.signature), 'letters.json: 主信件正文与落款不能为空。');
   require(text(letters.secret?.keyword) && letters.secret.keyword.length <= 30 && text(letters.secret.title) && text(letters.secret.content),

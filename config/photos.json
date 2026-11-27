@@ -3,7 +3,17 @@
     { "src": "/photos/memory-1.webp", "alt": "日落风景示例图", "caption": "把一个温柔的傍晚收藏起来。", "backNote": "这里可以写下这张照片背后的故事。" },
     { "src": "/photos/memory-2.webp", "alt": "山间风景示例图", "caption": "下一次，去更远的地方。", "backNote": "这里可以换成旅行时拍下的照片。" },
     { "src": "/photos/memory-3.webp", "alt": "海边风景示例图", "caption": "让海风带走一点烦恼。", "backNote": "这里可以换成你们共同的回忆。" },
-    { "src": "/photos/memory-4.webp", "alt": "星夜风景示例图", "caption": "愿今晚的星光，照亮明天。", "backNote": "愿未来还有许多值得记录的瞬间。" }
+    { "src": "/photos/memory-4.webp", "alt": "星夜风景示例图", "caption": "愿今晚的星光，照亮明天。", "backNote": "愿未来还有许多值得记录的瞬间。" },
+    { "src": "/photos/birthday-cake.webp", "alt": "暮色窗边点着蜡烛的草莓生日蛋糕", "caption": "今天的第一份甜，留给你。", "backNote": "愿这一口甜，变成往后每一天的小确幸。生日快乐，小寿星。" },
+    { "src": "/photos/birthday-balloons.webp", "alt": "黄昏屋顶上随风轻扬的生日气球", "caption": "让快乐像气球一样，轻轻升起。", "backNote": "把烦恼放小一点，把快乐放大一点。新的一岁，愿你常常笑。" },
+    { "src": "/photos/birthday-gifts.webp", "alt": "暖灯下系着缎带和星星挂饰的生日礼物", "caption": "把所有的好意，打包送给你。", "backNote": "愿生活时不时给你一份惊喜，也愿你始终拥有拆开礼物时的期待。" },
+    { "src": "/photos/birthday-wish.webp", "alt": "纸杯蛋糕上燃着一支生日蜡烛", "caption": "闭上眼睛，认真许一个愿望。", "backNote": "这个愿望可以很大，也可以很小。愿你想要的，都在慢慢靠近。" },
+    { "src": "/photos/birthday-flowers.webp", "alt": "晨光里的粉色郁金香、雏菊和生日蛋糕", "caption": "愿你的每一天，都有花开。", "backNote": "送你一束不着急盛开的花。慢慢长大，慢慢遇见喜欢的生活。" },
+    { "src": "/photos/birthday-picnic.webp", "alt": "树荫下摆着蛋糕与气球的生日野餐", "caption": "把生日过成一个悠闲的下午。", "backNote": "有阳光，有甜点，有可以浪费的时间。愿平凡的一天，也能被你过得闪闪发光。" },
+    { "src": "/photos/birthday-stars.webp", "alt": "星空和弯月下云朵上的梦幻生日蛋糕", "caption": "今晚，整个小宇宙都在祝福你。", "backNote": "月亮替你留了一盏灯，星星替你守着一个梦。愿你安心，也愿你勇敢。" },
+    { "src": "/photos/birthday-party.webp", "alt": "彩旗和灯串下准备好的温馨生日餐桌", "caption": "总有人记得，今天是你的生日。", "backNote": "愿你身边总有愿意陪你吃蛋糕、听你说话、为你开心的人。" },
+    { "src": "/photos/birthday-sparkler.webp", "alt": "城市夜景前生日蛋糕旁闪耀的仙女棒", "caption": "把这一秒的闪耀，送给新的一岁。", "backNote": "愿你保有一点孩子气，眼睛里有光，心里有想去的远方。" },
+    { "src": "/photos/birthday-morning.webp", "alt": "阳光早餐托盘上的小蛋糕、礼物与白色鲜花", "caption": "新的一岁，从温柔的早安开始。", "backNote": "未来还有好多日出、好多相遇、好多值得庆祝的时刻。愿我们慢慢收藏。" }
   ],
   "album": [
     { "src": "/photos/memory-1.webp", "alt": "相册示例一", "caption": "把这一刻，悄悄收藏。" },

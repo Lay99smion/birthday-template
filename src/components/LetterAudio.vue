@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
             ? "正在准备声音… · 点击可停止"
             : active
               ? "点击停止播放"
-              : "有些心意，想亲口说给你听。"
+              : "点一下，收听这段生日祝福。"
         }}</small>
       </span>
       <span class="letter-audio-time" aria-hidden="true"

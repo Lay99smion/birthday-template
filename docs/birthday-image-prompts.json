@@ -1,0 +1,45 @@
+{
+  "mode": "Built-in image_gen",
+  "images": [
+    {
+      "file": "public/photos/birthday-cake.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: A little strawberry birthday cake with five glowing candles on a table beside a window, blue twilight and tiny distant stars outside. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-balloons.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: A cluster of peach, pale blue and golden birthday balloons with satin ribbons floating above a rooftop at dusk, distant warm party lights. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-gifts.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: Three carefully wrapped birthday gifts with satin ribbons, a tiny star charm, and a small sprig of flowers on a wooden table lit by a warm lamp. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-wish.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: Close view of a single glowing birthday candle on a little cupcake, soft blurred golden lights behind, a tiny magical trail of light rising toward the night sky. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-flowers.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: A loose bouquet of pink tulips and white daisies beside a small birthday cake, morning light falling through a window. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-picnic.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: A birthday picnic blanket under a tree, a small frosted cake, two cups and a few tied balloons, late afternoon sunlight and peaceful meadow. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-stars.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: A whimsical small birthday cake resting on a cloud in a deep blue starry sky with a delicate crescent moon, tiny golden star decorations, dreamlike but intimate. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-party.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: An intimate birthday party table prepared with cake, little cupcakes, paper bunting and fairy lights in a cozy room, warm candlelight, no people. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-sparkler.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: A bright sparkler glowing beside a small birthday cake on a balcony, soft bokeh of city lights at blue hour, sparkling golden trails. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    },
+    {
+      "file": "public/photos/birthday-morning.webp",
+      "prompt": "Use case: illustration-story. Asset type: a standalone portrait birthday image for a sentimental birthday website photo slideshow. Primary request: A sunlit breakfast tray with a tiny birthday cake, a cup of warm tea, a wrapped little present and white flowers, peaceful new beginning. Style/medium: polished storybook digital painting, subtle painterly texture, delicate natural details, not flat vector. Composition/framing: portrait 3:4 composition, one coherent scene filling the entire image, main subject within central 70% so it remains visible when cropped. Lighting/mood: tender, joyful, welcoming. Color palette: deep blue, soft blush and warm candle gold. Text: none. Constraints: no writing, no letters, no watermark, no collage, no borders, no recognizable real person."
+    }
+  ]
+}
